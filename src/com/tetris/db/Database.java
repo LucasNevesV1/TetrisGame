@@ -100,4 +100,18 @@ public class Database {
         }
         return history;
     }
+
+    /**
+     * Limpa todos os registros do banco de dados.
+     */
+    public static void clearDatabase() {
+        String sql = "DELETE FROM game_session";
+        try (Connection conn = connect();
+             Statement stmt = conn.createStatement()) {
+            stmt.executeUpdate(sql);
+            System.out.println("Banco de dados limpo com sucesso!");
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
 }

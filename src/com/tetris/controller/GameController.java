@@ -178,6 +178,10 @@ public class GameController extends KeyAdapter implements ActionListener {
             case KeyEvent.VK_SPACE:
                 board.dropDown();
                 break;
+            case KeyEvent.VK_SHIFT:
+                // Ativa a função de hold (guardar/trocar peça)
+                board.holdPiece();
+                break;
         }
         
         updateView();

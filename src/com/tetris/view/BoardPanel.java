@@ -100,11 +100,11 @@ public class BoardPanel extends JPanel {
     }
 
     private void drawBoardBackground(Graphics g) {
-        g.setColor(currentTheme.boardBackground());
+        g.setColor(new Color(238, 239, 242));
         g.fillRect(0, 0, getWidth(), getHeight());
 
         // Borda externa ao redor do tabuleiro
-        g.setColor(UIConstants.OUTER_BORDER_COLOR);
+        g.setColor(new Color(0x79, 0x53, 0x3c)); // Marrom
         int ob = UIConstants.OUTER_BORDER_WIDTH;
         // topo
         g.fillRect(0, 0, getWidth(), ob);
@@ -133,7 +133,7 @@ public class BoardPanel extends JPanel {
     }
 
     private void drawGrid(Graphics g) {
-        g.setColor(currentTheme.grid());
+        g.setColor(new Color(0x79, 0x53, 0x3c)); // Marrom
         int squareSize = getSquareSize();
         for (int i = 0; i <= Board.BOARD_WIDTH; i++) {
             g.drawLine(i * squareSize, 0, i * squareSize, getHeight());

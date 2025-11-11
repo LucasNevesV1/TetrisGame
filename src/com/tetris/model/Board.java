@@ -32,12 +32,16 @@ public class Board {
 
     private Piece currentPiece;
     private Piece nextPiece;
+    private Piece heldPiece;      // Peça guardada no hold
+    private boolean canHold;       // Controla se o jogador pode usar o hold nesta rodada
     private Shape.Tetrominoe[] boardGrid; 
 
     public Board() {
         boardGrid = new Shape.Tetrominoe[BOARD_WIDTH * BOARD_HEIGHT];
         currentPiece = new Piece();
         nextPiece = new Piece();
+        heldPiece = null;          // Inicialmente não há peça guardada
+        canHold = true;            // Permitir usar hold na primeira vez
         loadHighScore();
         clearBoard();
     }
@@ -49,6 +53,8 @@ public class Board {
         score = 0;
         level = 1;
         linesCleared = 0;
+        heldPiece = null;          // Limpar a peça guardada ao iniciar novo jogo
+        canHold = true;            // Permitir usar hold
         clearBoard();
         
         nextPiece.setRandomShape();
@@ -109,6 +115,10 @@ public class Board {
             }
         }
         removeFullLines();
+        
+        // Permitir usar hold novamente quando uma nova peça for gerada
+        canHold = true;
+        
         if (!isGameOver) {
             newPiece();
         }
@@ -167,6 +177,57 @@ public class Board {
         int newY = getGhostPieceY();
         tryMove(currentPiece, currentPiece.getX(), newY);
         pieceDropped();
+    }
+    
+    /**
+     * Função holdPiece() - Permite ao jogador guardar a peça atual para usar depois.
+     * 
+     * Comportamento:
+     * 1. Se canHold for false, não permite trocar (jogador já usou o hold nesta rodada)
+     * 2. Se não houver peça guardada:
+     *    - Move a peça atual para o hold
+     *    - Gera uma nova peça (da fila next)
+     * 3. Se já houver peça guardada:
+     *    - Troca a peça atual pela peça guardada
+     * 4. Marca canHold como false para impedir uso múltiplo na mesma rodada
+     */
+    public void holdPiece() {
+        // Verificar se o jogador pode usar o hold
+        if (!canHold) {
+            return; // Já usou o hold nesta rodada
+        }
+        
+        // Caso 1: Não há peça guardada
+        if (heldPiece == null) {
+            // Guardar a forma da peça atual
+            heldPiece = new Piece();
+            heldPiece.setShape(currentPiece.getShape());
+            
+            // Gerar uma nova peça da fila (nextPiece)
+            currentPiece = nextPiece;
+            currentPiece.setX(BOARD_WIDTH / 2);
+            currentPiece.setY(BOARD_HEIGHT - 1 + currentPiece.minY());
+            
+            // Gerar próxima peça
+            nextPiece = new Piece();
+            nextPiece.setRandomShape();
+        } 
+        // Caso 2: Já existe uma peça guardada - fazer a troca
+        else {
+            // Salvar a forma da peça atual temporariamente
+            Shape.Tetrominoe tempShape = currentPiece.getShape();
+            
+            // Trocar: peça atual recebe a peça guardada
+            currentPiece.setShape(heldPiece.getShape());
+            currentPiece.setX(BOARD_WIDTH / 2);
+            currentPiece.setY(BOARD_HEIGHT - 1 + currentPiece.minY());
+            
+            // A peça guardada agora é a que estava em jogo
+            heldPiece.setShape(tempShape);
+        }
+        
+        // Impedir que o jogador use o hold novamente até a próxima peça
+        canHold = false;
     }
     
     public void movePieceDown() {
@@ -248,5 +309,7 @@ public class Board {
     public int getLinesCleared() { return linesCleared; }
     public Piece getCurrentPiece() { return currentPiece; }
     public Piece getNextPiece() { return nextPiece; }
+    public Piece getHeldPiece() { return heldPiece; }  // Getter para a peça guardada
+    public boolean canUseHold() { return canHold; }     // Getter para saber se pode usar hold
 }
 

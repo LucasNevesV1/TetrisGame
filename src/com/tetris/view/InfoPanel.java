@@ -11,7 +11,6 @@ import java.awt.event.*;
 import java.awt.image.BufferedImage;
 import javax.imageio.ImageIO;
 import java.io.IOException;
-import java.awt.Cursor;
 
 /**
  * Painel responsável por exibir as informações do jogo (pontuação, nível, etc.).
@@ -27,22 +26,10 @@ public class InfoPanel extends JPanel {
     private JButton pauseButton;
     private BufferedImage pauseIcon;
 
-    // Array com os comandos do jogo
-    private static final String[] GAME_COMMANDS = {
-        "← MOVER ESQUERDA",
-        "→ MOVER DIREITA",
-        "↓ MOVER BAIXO",
-        "↑ ROTACIONAR",
-        "Z ROTACIONAR",
-        "ESPAÇO SOLTAR",
-        "P PAUSAR",
-        "G SOMBRA"
-    };
-
     public InfoPanel() {
         this.currentTheme = Theme.AVAILABLE_THEMES[0];
         setPreferredSize(new Dimension(PANEL_WIDTH, 1)); // A altura será definida pelo layout
-        setBackground(currentTheme.uiBackground());
+        setBackground(new Color(182, 55, 73)); // Azul
         setLayout(null); // Para posicionamento absoluto do botão de pause
         
         // Inicializa e configura o botão de pause
@@ -83,7 +70,7 @@ public class InfoPanel extends JPanel {
             // Posiciona o botão na parte inferior do painel
             int buttonSize = 60;
             int x = (getWidth() - buttonSize) / 2;
-            int y = getHeight() - buttonSize -35; // 25 pixels de margem inferior
+            int y = getHeight() - buttonSize - 35; // 35 pixels de margem inferior
             pauseButton.setBounds(x, y, buttonSize, buttonSize);
         }
     }
@@ -98,7 +85,7 @@ public class InfoPanel extends JPanel {
     
     public void updateTheme(Theme theme) {
         this.currentTheme = theme;
-        setBackground(theme.uiBackground());
+        setBackground(new Color(182, 55, 73)); // Azul
     }
 
     private void loadPauseIcon() {
@@ -158,41 +145,13 @@ public class InfoPanel extends JPanel {
         currentY = drawInfoBlock(g2d, "LINHAS", String.format("%03d", board.getLinesCleared()), padding, currentY, blockWidth, blockHeight, textColor);
         currentY += spacing;
 
+        // Bloco da Peça Guardada (Hold)
+        currentY = drawHoldPiecePanel(g2d, "PEÇA GUARDADA", padding, currentY, blockWidth, 135, textColor);
+        currentY += spacing;
+
         // Bloco da Próxima Peça com altura aumentada
         currentY = drawNextPiecePanel(g2d, "PRÓXIMA PEÇA", padding, currentY, blockWidth, 135, textColor);
         currentY += spacing;
-
-        // Seção de Comandos
-        drawCommandsSection(g2d, padding, currentY, blockWidth);
-    }
-
-    private void drawCommandsSection(Graphics2D g, int x, int y, int width) {
-        // Configuração da fonte
-        Font titleFont = new Font("Consolas", Font.BOLD, 18);
-        Font commandFont = new Font("Consolas", Font.BOLD,16);
-        
-        // Desenha o título com a cor da borda
-        g.setColor(UIConstants.BOX_BG);
-        g.setFont(titleFont);
-        FontMetrics fmTitle = g.getFontMetrics();
-        String title = "COMANDOS";
-        int titleX = x + (width - fmTitle.stringWidth(title)) / 2;
-        int currentY = y + 20;
-        g.drawString(title, titleX, currentY);
-        
-        // Configuração do espaçamento entre linhas
-        g.setFont(commandFont);
-        FontMetrics fmCommand = g.getFontMetrics();
-        int lineHeight = fmCommand.getHeight() + 2; // +2 para um pequeno espaço adicional
-        currentY += lineHeight + 5; // Espaço extra após o título
-
-        // Desenha cada comando centralizado com a cor bege
-        g.setColor(UIConstants.BOX_BG);
-        for (String command : GAME_COMMANDS) {
-            int commandX = x + (width - fmCommand.stringWidth(command)) / 2;
-            g.drawString(command, commandX, currentY);
-            currentY += lineHeight;
-        }
     }
 
     /**
@@ -200,7 +159,7 @@ public class InfoPanel extends JPanel {
      */
     private int drawInfoBlock(Graphics2D g, String title, String value, int x, int y, int width, int height, Color textColor) {
         // Cores via constantes centralizadas
-        Color blockColor = UIConstants.BOX_BG;
+        Color blockColor = new Color(238, 239, 242);
         Color borderColor = UIConstants.BORDER_COLOR;
 
         // Desativa anti-aliasing para efeito pixelado
@@ -225,7 +184,7 @@ public class InfoPanel extends JPanel {
         g.fillRect(x + width - 4, y + height - 4, 2, 2); // Inferior direito
         
         // Borda externa adicional (fora da caixa)
-        g.setColor(UIConstants.OUTER_BORDER_COLOR);
+        g.setColor(new Color(0x79, 0x53, 0x3c)); // Marrom
         int ob = UIConstants.OUTER_BORDER_WIDTH;
         // superior
         g.fillRect(x - ob, y - ob, width + ob * 2, ob);
@@ -261,7 +220,7 @@ public class InfoPanel extends JPanel {
      */
     private int drawNextPiecePanel(Graphics2D g, String title, int x, int y, int width, int height, Color textColor) {
         // Cores via constantes centralizadas
-        Color blockColor = UIConstants.BOX_BG;
+        Color blockColor = new Color(238, 239, 242);
         Color borderColor = UIConstants.BORDER_COLOR;
 
         // Desativa anti-aliasing para efeito pixelado
@@ -286,7 +245,7 @@ public class InfoPanel extends JPanel {
         g.fillRect(x + width - 4, y + height - 4, 2, 2); // Inferior direito
         
         // Borda externa adicional (fora da caixa)
-        g.setColor(UIConstants.OUTER_BORDER_COLOR);
+        g.setColor(new Color(0x79, 0x53, 0x3c)); // Marrom
         int ob = UIConstants.OUTER_BORDER_WIDTH;
         // superior
         g.fillRect(x - ob, y - ob, width + ob * 2, ob);
@@ -316,6 +275,81 @@ public class InfoPanel extends JPanel {
                 drawSquare(g, px, py, nextPiece.getShape(), SQUARE_PREVIEW_SIZE);
             }
         }
+        return y + height;
+    }
+
+    /**
+     * Helper para desenhar o painel da peça guardada (Hold).
+     * Exibe a peça que o jogador guardou para usar depois.
+     */
+    private int drawHoldPiecePanel(Graphics2D g, String title, int x, int y, int width, int height, Color textColor) {
+        // Cores via constantes centralizadas
+        Color blockColor = new Color(238, 239, 242);
+        Color borderColor = UIConstants.BORDER_COLOR;
+
+        // Desativa anti-aliasing para efeito pixelado
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_OFF);
+        
+        // Fundo branco
+        g.setColor(blockColor);
+        g.fillRect(x + 2, y + 2, width - 4, height - 4);
+        
+        // Borda preta de 2px com cantos pixelados
+        g.setColor(borderColor);
+        // Bordas horizontais
+        g.fillRect(x + 2, y, width - 4, 2);           // Superior
+        g.fillRect(x + 2, y + height - 2, width - 4, 2); // Inferior
+        // Bordas verticais
+        g.fillRect(x, y + 2, 2, height - 4);           // Esquerda
+        g.fillRect(x + width - 2, y + 2, 2, height - 4); // Direita
+        // Cantos pixelados
+        g.fillRect(x + 2, y + 2, 2, 2);           // Superior esquerdo
+        g.fillRect(x + width - 4, y + 2, 2, 2);   // Superior direito
+        g.fillRect(x + 2, y + height - 4, 2, 2);  // Inferior esquerdo
+        g.fillRect(x + width - 4, y + height - 4, 2, 2); // Inferior direito
+        
+        // Borda externa adicional (fora da caixa)
+        g.setColor(new Color(0x79, 0x53, 0x3c)); // Marrom
+        int ob = UIConstants.OUTER_BORDER_WIDTH;
+        // superior
+        g.fillRect(x - ob, y - ob, width + ob * 2, ob);
+        // inferior
+        g.fillRect(x - ob, y + height, width + ob * 2, ob);
+        // esquerda
+        g.fillRect(x - ob, y, ob, height);
+        // direita
+        g.fillRect(x + width, y, ob, height);
+
+        // Título centralizado
+        g.setColor(UIConstants.BORDER_COLOR);
+        g.setFont(new Font("Consolas", Font.PLAIN, 14));
+        FontMetrics fm = g.getFontMetrics();
+        int titleX = x + (width - fm.stringWidth(title)) / 2;
+        int titleY = y + 22;
+        g.drawString(title, titleX, titleY);
+        
+        // Desenha a peça guardada se existir
+        Piece heldPiece = board.getHeldPiece();
+        if (heldPiece != null) {
+            // Centraliza a peça dentro do espaço
+            int previewX = x + (width / 2) - (2 * SQUARE_PREVIEW_SIZE) + -2;
+            int previewY = y + 45;
+            for (int i = 0; i < 4; i++) {
+                int px = previewX + (heldPiece.x(i) + 1) * SQUARE_PREVIEW_SIZE;
+                int py = previewY + (1 - heldPiece.y(i)) * SQUARE_PREVIEW_SIZE;
+                drawSquare(g, px, py, heldPiece.getShape(), SQUARE_PREVIEW_SIZE);
+            }
+        } else {
+            // Se não houver peça guardada, mostra texto indicativo
+            g.setColor(Color.GRAY);
+            g.setFont(new Font("Consolas", Font.PLAIN, 12));
+            FontMetrics fmEmpty = g.getFontMetrics();
+            String emptyText = "VAZIO";
+            int emptyX = x + (width - fmEmpty.stringWidth(emptyText)) / 2;
+            int emptyY = y + 80;
+            g.drawString(emptyText, emptyX, emptyY);
+        }
+        
         return y + height;
     }
 

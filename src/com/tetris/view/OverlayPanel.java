@@ -8,6 +8,7 @@ import javax.swing.JButton;
 import javax.swing.Timer;
 import java.awt.Color;
 import java.awt.Font;
+import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
@@ -328,7 +329,7 @@ public class OverlayPanel extends JPanel {
     private void drawGameOver(Graphics g) {
         g.setColor(new Color(0, 0, 0, 180));
         g.fillRect(0, 0, getWidth(), getHeight());
-        g.setColor(new Color(0x27, 0x2a, 0x19));
+        g.setColor(new Color(238, 239, 242));
         g.setFont(new Font("Consolas", Font.BOLD, 36));
         g.drawString("GAME OVER", getWidth()/2 - 80, getHeight() / 2);
         g.setFont(new Font("Consolas", Font.PLAIN, 18));
@@ -340,15 +341,18 @@ public class OverlayPanel extends JPanel {
         g.fillRect(0, 0, getWidth(), getHeight());
         
         // Título PAUSADO
-        g.setColor(new Color(0xc8, 0xc7, 0xa8));
+        g.setColor(new Color(238, 239, 242));
         g.setFont(new Font("Consolas", Font.BOLD, 36));
-        g.drawString("PAUSADO", getWidth() / 2 - 70, getHeight() / 2 - 150);
+        g.drawString("PAUSADO", getWidth() / 2 - 70, getHeight() / 2 - 300);
+
+        // Painel de comandos
+        drawCommandsPanel(g);
 
         // Painel de records com borda
         int recordPanelWidth = 400;
         int recordPanelHeight = 200;
         int x = (getWidth() - recordPanelWidth) / 2;
-        int y = (getHeight() - recordPanelHeight) / 2 - 20;
+        int y = (getHeight() - recordPanelHeight) / 2 + 100; // Movido para baixo
 
         // Desativa anti-aliasing para efeito pixelado
         ((Graphics2D)g).setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_OFF);
@@ -411,11 +415,80 @@ public class OverlayPanel extends JPanel {
             count++;
         }
 
-        // Instrução para continuar (voltando para a cor do PAUSADO para contraste)
-        g.setColor(new Color(0xc8, 0xc7, 0xa8)); 
+        // Instrução para continuar
+        g.setColor(new Color(238, 239, 242)); 
         g.setFont(new Font("Consolas", Font.BOLD, 18));
         int bottomTextY = y + recordPanelHeight + 40;
         g.drawString("Pressione P para continuar", getWidth() / 2 - 125, bottomTextY);
+    }
+
+    private void drawCommandsPanel(Graphics g) {
+        // Array com os comandos do jogo
+        String[] GAME_COMMANDS = {
+            "← MOVER ESQUERDA",
+            "→ MOVER DIREITA",
+            "↓ MOVER BAIXO",
+            "↑ ROTACIONAR",
+            "Z ROTACIONAR",
+            "ESPAÇO SOLTAR",
+            "SHIFT GUARDAR",
+            "P PAUSAR",
+            "G SOMBRA"
+        };
+
+        int commandPanelWidth = 400;
+        int commandPanelHeight = 260;
+        int x = (getWidth() - commandPanelWidth) / 2;
+        int y = (getHeight() / 2) - 250;
+
+        // Desativa anti-aliasing para efeito pixelado
+        ((Graphics2D)g).setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_OFF);
+        
+        // Fundo branco
+        g.setColor(new Color(0xFF, 0xFF, 0xFF));
+        g.fillRect(x + 2, y + 2, commandPanelWidth - 4, commandPanelHeight - 4);
+        
+        // Borda preta
+        g.setColor(UIConstants.BORDER_COLOR);
+        // Bordas horizontais
+        g.fillRect(x + 2, y, commandPanelWidth - 4, 2);
+        g.fillRect(x + 2, y + commandPanelHeight - 2, commandPanelWidth - 4, 2);
+        // Bordas verticais
+        g.fillRect(x, y + 2, 2, commandPanelHeight - 4);
+        g.fillRect(x + commandPanelWidth - 2, y + 2, 2, commandPanelHeight - 4);
+        // Cantos pixelados
+        g.fillRect(x + 2, y + 2, 2, 2);
+        g.fillRect(x + commandPanelWidth - 4, y + 2, 2, 2);
+        g.fillRect(x + 2, y + commandPanelHeight - 4, 2, 2);
+        g.fillRect(x + commandPanelWidth - 4, y + commandPanelHeight - 4, 2, 2);
+
+        // Borda externa marrom
+        g.setColor(new Color(0x79, 0x53, 0x3c));
+        int ob = UIConstants.OUTER_BORDER_WIDTH;
+        g.fillRect(x - ob, y - ob, commandPanelWidth + ob * 2, ob);
+        g.fillRect(x - ob, y + commandPanelHeight, commandPanelWidth + ob * 2, ob);
+        g.fillRect(x - ob, y, ob, commandPanelHeight);
+        g.fillRect(x + commandPanelWidth, y, ob, commandPanelHeight);
+
+        // Título
+        g.setColor(new Color(0x27, 0x2a, 0x19));
+        g.setFont(new Font("Consolas", Font.BOLD, 18));
+        FontMetrics fmTitle = g.getFontMetrics();
+        String title = "COMANDOS";
+        int titleX = x + (commandPanelWidth - fmTitle.stringWidth(title)) / 2;
+        g.drawString(title, titleX, y + 30);
+
+        // Comandos
+        g.setFont(new Font("Consolas", Font.PLAIN, 15));
+        FontMetrics fm = g.getFontMetrics();
+        int lineHeight = fm.getHeight() + 2;
+        int textY = y + 55;
+        
+        for (String command : GAME_COMMANDS) {
+            int commandX = x + (commandPanelWidth - fm.stringWidth(command)) / 2;
+            g.drawString(command, commandX, textY);
+            textY += lineHeight;
+        }
     }
 
 
